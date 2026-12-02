@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: betting-settlement
+  datasource:
+    url: jdbc:h2:mem:betting;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: bet-settlement-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAME_SERVER:localhost:9876}
+  producer:
+    group: bet-settlement-producer
+    send-message-timeout: 5000
+
+betting:
+  seed-demo-data: true
+  kafka:
+    event-outcomes-topic: event-outcomes
+    dead-letter-topic: event-outcomes.DLT
+  rocketmq:
+    settlement-topic: bet-settlements
+    consumer-group: bet-settlement-consumer

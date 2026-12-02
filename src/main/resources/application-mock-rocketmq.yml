@@ -1,0 +1,4 @@
+# Fallback profile: no RocketMQ broker needed. Commands are logged and settled in-process.
+spring:
+  autoconfigure:
+    exclude: org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration
