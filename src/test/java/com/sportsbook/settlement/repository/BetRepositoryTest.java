@@ -10,6 +10,8 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @DataJpaTest
@@ -23,15 +25,23 @@ class BetRepositoryTest {
     }
 
     @Test
-    void findsOnlyPendingBetsOfTheGivenEvent() {
-        Bet pending = save(1L, 101L);
+    void pagesThroughOnlyThePendingBetsOfTheGivenEventUsingTheLastIdAsCursor() {
+        Bet first = save(1L, 101L);
         Bet settled = save(1L, 102L);
         settled.settle(101L, Instant.now());
         bets.saveAndFlush(settled);
-        save(2L, 101L);
+        save(2L, 101L); // another event
+        Bet second = save(1L, 101L);
+        Bet third = save(1L, 102L);
 
-        assertThat(bets.findByEventIdAndStatusOrderById(1L, BetStatus.PENDING))
-                .extracting(Bet::getId).containsExactly(pending.getId());
+        Slice<Bet> page1 = bets.findByEventIdAndStatusAndIdGreaterThanOrderById(1L, BetStatus.PENDING, 0L, PageRequest.ofSize(2));
+        Slice<Bet> page2 = bets.findByEventIdAndStatusAndIdGreaterThanOrderById(
+                1L, BetStatus.PENDING, page1.getContent().get(1).getId(), PageRequest.ofSize(2));
+
+        assertThat(page1.getContent()).extracting(Bet::getId).containsExactly(first.getId(), second.getId());
+        assertThat(page1.hasNext()).isTrue();
+        assertThat(page2.getContent()).extracting(Bet::getId).containsExactly(third.getId());
+        assertThat(page2.hasNext()).isFalse();
     }
 
     @Test

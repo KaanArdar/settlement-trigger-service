@@ -4,7 +4,7 @@ Home assignment: Sports Betting Settlement Trigger Service (Kafka + RocketMQ). S
 
 ## Flow
 `POST /api/v1/event-outcomes` → `EventOutcomeService` → Kafka `event-outcomes` (key = eventId) →
-`KafkaEventOutcomeConsumer` → `SettlementTriggerService` (PENDING bets of the event, H2) →
+`KafkaEventOutcomeConsumer` → `SettlementTriggerService` (PENDING bets of the event, H2, keyset-paged by `betting.settlement.page-size`) →
 `RocketMQBetSettlementProducer` → RocketMQ `bet-settlements` → `RocketMQBetSettlementConsumer` →
 `BetSettlementService` → `Bet.settle(...)` (WON / LOST).
 
@@ -28,6 +28,7 @@ Home assignment: Sports Betting Settlement Trigger Service (Kafka + RocketMQ). S
 
 ## Rules
 - Scope is the assignment's use cases. Bets are seeded; there is no bet API. Ids (`userId`, `eventId`, `eventMarketId`, `eventWinnerId`) are `Long`.
+- Publish failures must be thrown, never swallowed or fire-and-forget (Kafka redelivery depends on it).
 - Settlement must stay idempotent: only `PENDING` bets are matched and `Bet.settle` never changes a settled bet.
 - Never swallow exceptions silently: transient failures propagate (Kafka retry/DLT, RocketMQ redelivery); only
   unparseable payloads are dropped, and they are logged at ERROR.

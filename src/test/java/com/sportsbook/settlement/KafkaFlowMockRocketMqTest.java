@@ -34,6 +34,7 @@ import org.testcontainers.utility.DockerImageName;
 /** Real Kafka (Testcontainers) with the mock-rocketmq fallback profile: the whole flow without a RocketMQ broker. */
 @SpringBootTest(properties = {
         "betting.seed-demo-data=false",
+        "betting.settlement.page-size=1",
         "betting.kafka.retry.initial-interval-ms=50",
         "betting.kafka.retry.max-retries=2"})
 @AutoConfigureMockMvc

@@ -24,6 +24,8 @@ rocketmq:
 
 betting:
   seed-demo-data: true
+  settlement:
+    page-size: 500
   kafka:
     event-outcomes-topic: event-outcomes
     dead-letter-topic: event-outcomes.DLT

@@ -1,10 +1,10 @@
 package com.sportsbook.settlement.messaging.rocketmq;
 
-import lombok.extern.slf4j.Slf4j;
 import com.sportsbook.settlement.config.RocketMQConfig;
 import com.sportsbook.settlement.dto.message.BetSettlementMessage;
 import com.sportsbook.settlement.exception.MessagePublishException;
 import com.sportsbook.settlement.service.BetSettlementService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendStatus;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.apache.rocketmq.spring.support.RocketMQHeaders;

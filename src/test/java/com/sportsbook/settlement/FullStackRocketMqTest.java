@@ -40,7 +40,7 @@ import org.testcontainers.utility.DockerImageName;
  * <p>The RocketMQ broker advertises its own address to clients, and the app runs on the host. So the broker is
  * bound to the same free host port it listens on inside the container and advertises 127.0.0.1.
  */
-@SpringBootTest(properties = "betting.seed-demo-data=false")
+@SpringBootTest(properties = {"betting.seed-demo-data=false", "betting.settlement.page-size=1"})
 @AutoConfigureMockMvc
 @Testcontainers
 class FullStackRocketMqTest {

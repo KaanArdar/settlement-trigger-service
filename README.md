@@ -11,7 +11,7 @@ Kafka topic "event-outcomes"  (key = eventId)
         │
         ▼  KafkaEventOutcomeConsumer ── bad payload ──▶ "event-outcomes.DLT"
 SettlementTriggerService: find PENDING bets of the event (H2)
-        │ one BetSettlementMessage per bet
+        │ one BetSettlementMessage per bet (read in pages)
         ▼
 RocketMQ topic "bet-settlements"  (message key = betId)
         │
@@ -169,6 +169,11 @@ This is **at-least-once** delivery with idempotent consumers. It is **not** exac
 * **Kafka consume:** the offset is committed per record, only after the listener returns. Failures are retried with
   exponential back-off (1s, 2s, 4s, ... up to 5 retries), then parked on `event-outcomes.DLT`. Unreadable payloads
   skip the retries and go straight to the DLT (tested). Parked messages need a manual replay.
+* **Paged database read:** pending bets are read page by page (`betting.settlement.page-size`, default 500) with
+  keyset pagination (`id > lastId`), never all at once. Offset paging would skip bets, because consumers settle bets,
+  and so shrink the PENDING set, while paging is still running. Messages are still sent one by one with
+  `syncSend`, so a failed send throws at once and makes Kafka redeliver the outcome. A very large event must still be
+  processed within Kafka's `max.poll.interval.ms` (5 minutes by default).
 * **Partial publishing (known limitation):** matching publishes one message per bet. If RocketMQ fails after some
   messages were sent, the exception makes Kafka redeliver the outcome. The next pass only sees bets that are still
   `PENDING`, so nothing is lost, but a message that was sent and not yet settled can be sent twice. There is no
